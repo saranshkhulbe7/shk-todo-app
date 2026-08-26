@@ -1,0 +1,31 @@
+{
+  "name": "shk-todo-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "prisma:generate": "bunx --bun prisma generate",
+    "db:migrate": "bunx --bun prisma migrate dev",
+    "db:deploy": "bunx --bun prisma migrate deploy",
+    "db:studio": "bunx --bun prisma studio"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "0.9.0",
+    "@prisma/adapter-pg": "7.9.1",
+    "@prisma/client": "7.9.1",
+    "dotenv": "^17.4.2",
+    "hono": "4.13.4",
+    "ioredis": "^5.8.2",
+    "pg": "8.23.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/pg": "8.15.5",
+    "prisma": "7.9.1",
+    "typescript": "5.9.3"
+  }
+}
