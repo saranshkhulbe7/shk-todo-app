@@ -1,23 +1,38 @@
+import { Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useRoutes } from "react-router";
+import routes from "~react-pages";
+import { NotFound } from "./components/NotFound";
 import { api } from "./lib/api";
 
-function App() {
-  const { data, isLoading, isError, error } = useQuery({
+export default function App() {
+  const health = useQuery({
     queryKey: ["health"],
-    queryFn: () => api.get("/health"),
+    queryFn: () => api.get<{ ok: boolean }>("/health"),
+    retry: false,
+    staleTime: Infinity,
   });
-  console.log("data", data);
 
   return (
     <>
-      {isLoading && <p className="mt-4">Checking backend...</p>}
-      {isError && <p className="mt-4 text-red-400">{error.message}</p>}
-      {data?.ok && <p className="mt-4 text-green-400">Backend connected</p>}
-      <main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
-        <h1 className="text-4xl font-bold">Initial setup</h1>
-      </main>
+      <Suspense
+        fallback={
+          <main className="flex min-h-screen items-center justify-center bg-stone-50 text-zinc-900">
+            <p className="text-zinc-500">Loading...</p>
+          </main>
+        }
+      >
+        {useRoutes([
+          ...routes,
+          {
+            path: "*",
+            element: <NotFound />,
+          },
+        ])}
+      </Suspense>
+      <p className="fixed bottom-3 right-4 text-xs text-zinc-500">
+        {health.isSuccess ? "API connected" : "API unavailable"}
+      </p>
     </>
   );
 }
-
-export default App;

@@ -1,4 +1,39 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:4000").replace(
+  /\/$/,
+  "",
+);
+
+export type ApiResponse<T> = {
+  statusCode: number;
+  data: T;
+  message: string;
+  success: boolean;
+};
+
+export type User = {
+  id: number;
+  email: string;
+};
+
+export type Todo = {
+  id: number;
+  title: string;
+  description: string | null;
+  completed: boolean;
+  createdAt: string;
+  completedAt: string | null;
+};
+
+export type TodoStatus = "all" | "active" | "completed";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+  }
+}
 export async function request<T>(
   path: string,
   options?: RequestInit,
@@ -12,27 +47,32 @@ export async function request<T>(
     },
   });
 
+  const payload = await response.json().catch(() => null);
+
   if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`);
+    throw new ApiError(
+      payload?.message || `Request failed: ${response.status}`,
+      response.status,
+    );
   }
-  return response.json();
+
+  return payload as T;
 }
 
 export const api = {
-  get: (path: string) => request(path),
-  post: (path: string, body?: unknown) =>
-    request(path, {
+  get: <T>(path: string) => request<T>(path),
+  post: <T>(path: string, body?: unknown) =>
+    request<T>(path, {
       method: "POST",
       body: body ? JSON.stringify(body) : undefined,
     }),
-  patch: (path: string, body?: unknown) =>
-    request(path, {
+  patch: <T>(path: string, body?: unknown) =>
+    request<T>(path, {
       method: "PATCH",
       body: body ? JSON.stringify(body) : undefined,
     }),
-  delete: (path: string, body?: unknown) =>
-    request(path, {
+  delete: <T>(path: string) =>
+    request<T>(path, {
       method: "DELETE",
-      body: body ? JSON.stringify(body) : undefined,
     }),
 };

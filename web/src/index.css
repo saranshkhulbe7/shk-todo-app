@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+html {
+  background: #fafafa;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #fafafa;
+}
